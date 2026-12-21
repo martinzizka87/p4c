@@ -1,0 +1,6 @@
+unknown-struct-extern-method.p4(23): [--Werror=type-error] error: unknown struct: Cannot infer type for unknown struct type initializer
+    apply { checksum.update({f0 = value, f1 = 16w1, f2 = 16w2}); }
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+unknown-struct-extern-method.p4(16): [--Werror=type-error] error: Error while analyzing update
+    void update<T>(in T data);
+         ^^^^^^
