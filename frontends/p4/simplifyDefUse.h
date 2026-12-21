@@ -56,6 +56,14 @@ class SimplifyDefUse : public PassManager {
     class Cloner : public CloneExpressions {
      public:
         Cloner() { setName("Cloner"); }
+        const IR::Node *postorder(IR::ExitStatement *stat) override {
+            // Inlining can share an exit between multiple call sites. Give each
+            // occurrence its own program point for definition analysis. A fresh
+            // exit alone would be coalesced with the structurally equal original.
+            auto result = new IR::BlockStatement(stat->srcInfo);
+            result->push_back(new IR::ExitStatement(stat->srcInfo));
+            return result;
+        }
         const IR::Node *postorder(IR::EmptyStatement *stat) override {
             // You cannot clone an empty statement, since
             // the visitor claims it's equal to the original one.
