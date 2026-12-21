@@ -1230,8 +1230,17 @@ void ExpressionEvaluator::postorder(const IR::MethodCallExpression *expression) 
                 if (auto member = arg0->expression->to<IR::Member>()) {
                     if (auto hu = get(member->expr)->to<SymbolicHeaderUnion>()) {
                         for (auto field : hu->fieldValue) {
-                            if (field.first != member->member.name)
-                                field.second->checkedTo<SymbolicHeader>()->setValid(false);
+                            if (field.first == member->member.name) continue;
+                            auto sibling = field.second->checkedTo<SymbolicHeader>();
+                            if (sibling->valid->isKnown() && sibling->valid->value) {
+                                ::P4::warning(
+                                    ErrorType::WARN_MULTI_HDR_EXTRACT,
+                                    "%1%: Extracting %2% invalidates %3%.%4% in header union %3%; "
+                                    "only %2% will remain valid. Each extraction consumes packet "
+                                    "data; invalidation does not rewind the packet cursor.",
+                                    expression, arg0->expression, member->expr, field.first);
+                            }
+                            sibling->setValid(false);
                         }
                     }
                 }

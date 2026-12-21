@@ -1,0 +1,18 @@
+header_union_repeated_extract.p4(16): [--Wwarn=multi-header-extract] warning: packet.extract(hu.third): Extracting hu.third invalidates hu.first in header union hu; only hu.third will remain valid. Each extraction consumes packet data; invalidation does not rewind the packet cursor.
+        packet.extract(hu.third);
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+header_union_repeated_extract.p4(16)
+        packet.extract(hu.third);
+                       ^^^^^^^^
+header_union_repeated_extract.p4(16)
+        packet.extract(hu.third);
+                       ^^
+header_union_repeated_extract.p4(17): [--Wwarn=multi-header-extract] warning: packet.extract(hu.second): Extracting hu.second invalidates hu.third in header union hu; only hu.second will remain valid. Each extraction consumes packet data; invalidation does not rewind the packet cursor.
+        packet.extract(hu.second);
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+header_union_repeated_extract.p4(17)
+        packet.extract(hu.second);
+                       ^^^^^^^^^
+header_union_repeated_extract.p4(17)
+        packet.extract(hu.second);
+                       ^^
