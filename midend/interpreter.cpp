@@ -1226,6 +1226,15 @@ void ExpressionEvaluator::postorder(const IR::MethodCallExpression *expression) 
                         expression);
                 }
                 sh->setAllUnknown();
+                // Extracting a union member invalidates every other member.
+                if (auto member = arg0->expression->to<IR::Member>()) {
+                    if (auto hu = get(member->expr)->to<SymbolicHeaderUnion>()) {
+                        for (auto field : hu->fieldValue) {
+                            if (field.first != member->member.name)
+                                field.second->checkedTo<SymbolicHeader>()->setValid(false);
+                        }
+                    }
+                }
                 sh->setValid(true);
                 set(expression, SymbolicVoid::get());
                 return;
