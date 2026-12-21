@@ -902,19 +902,13 @@ const IR::Node *DoConstantFolding::shift(const IR::Operation_Binary *e) {
     }
 
     big_int value = cl->value;
-    unsigned shift = static_cast<unsigned>(shift_amt->asInt());
-    if (overflowWidth(e, shift)) return e;
-
-    if (e->is<IR::Shl>()) {
-        value = Util::shift_left(value, shift);
-    } else {
-        value = Util::shift_right(value, shift);
-    }
     if (const auto *tb = left->type->to<IR::Type_Bits>()) {
-        if ((static_cast<unsigned>(tb->width_bits()) <= shift)) {
+        // A fixed-width overshift has a known result regardless of the shift
+        // amount. Handle it before narrowing the amount or limiting allocation.
+        if (shift_amt->value >= tb->width_bits()) {
             if (warnings) {
                 ::P4::warning(ErrorType::WARN_OVERFLOW, "%1%: Shifting %2%-bit value with %3%", e,
-                              tb->width_bits(), shift);
+                              tb->width_bits(), shift_amt->value);
             }
             // According to the P4 specification, the result of a left-shift that is larger than the
             // width of the bit type is 0. For a right-shift of a negative signed value that is
@@ -924,7 +918,17 @@ const IR::Node *DoConstantFolding::shift(const IR::Operation_Binary *e) {
             } else {
                 value = 0;
             }
+            return new IR::Constant(e->srcInfo, left->type, value, cl->base, true);
         }
+    }
+
+    unsigned shift = static_cast<unsigned>(shift_amt->asInt());
+    if (overflowWidth(e, shift)) return e;
+
+    if (e->is<IR::Shl>()) {
+        value = Util::shift_left(value, shift);
+    } else {
+        value = Util::shift_right(value, shift);
     }
     return new IR::Constant(e->srcInfo, left->type, value, cl->base, true);
 }

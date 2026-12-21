@@ -1,0 +1,18 @@
+large-constant-shifts.p4(24): [--Wwarn=overflow] warning: value >> 65568: shifting value with 32 bits by 65568
+        result.right = value >> 65568;
+                       ^^^^^^^^^^^^^^
+large-constant-shifts.p4(25): [--Wwarn=overflow] warning: value << 65568: shifting value with 32 bits by 65568
+        result.left = value << 65568;
+                      ^^^^^^^^^^^^^^
+large-constant-shifts.p4(26): [--Wwarn=overflow] warning: negative >> 65568: shifting value with 32 bits by 65568
+        result.negative_right = negative >> 65568;
+                                ^^^^^^^^^^^^^^^^^
+large-constant-shifts.p4(27): [--Wwarn=overflow] warning: (int<32>)value >> 65568: shifting value with 32 bits by 65568
+        result.positive_right = (int<32>)value >> 65568;
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+large-constant-shifts.p4(28): [--Wwarn=overflow] warning: negative << 65568: shifting value with 32 bits by 65568
+        result.signed_left = negative << 65568;
+                             ^^^^^^^^^^^^^^^^^
+large-constant-shifts.p4(29): [--Wwarn=overflow] warning: value >> 1073741824: shifting value with 32 bits by 1073741824
+        result.huge = value >> (1 << 30);
+                      ^^^^^^^^^^^^^^^^^^
